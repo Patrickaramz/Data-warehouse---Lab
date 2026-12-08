@@ -1,0 +1,8 @@
+﻿dlt[snowflake]
+dbt-snowflake
+dagster
+dagster-webserver
+streamlit
+requests
+pandas
+python-dotenv

@@ -1,0 +1,21 @@
+﻿# Byte-compiled / cache / venv
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+
+# Secrets & local env
+.env
+
+# dlt / dbt / Dagster local artifacts
+.dlt/
+target/
+dbt_packages/
+logs/
+storage/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
