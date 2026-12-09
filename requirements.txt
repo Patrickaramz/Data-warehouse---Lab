@@ -1,4 +1,5 @@
 ﻿dlt[snowflake]
+dlt[parquet]
 dbt-snowflake
 dagster
 dagster-webserver
@@ -7,3 +8,4 @@ requests
 pandas
 python-dotenv
 lxml
+ipykernel

@@ -1,21 +1,22 @@
-﻿# Byte-compiled / cache / venv
+﻿# Python & miljöer
 __pycache__/
 *.py[cod]
 *$py.class
 .venv/
 venv/
 ENV/
-
-# Secrets & local env
 .env
 
-# dlt / dbt / Dagster local artifacts
+# dlt, dbt & Dagster
 .dlt/
 target/
 dbt_packages/
 logs/
 storage/
 
-# OS / IDE
+# OS
 .DS_Store
 Thumbs.db
+
+# Snowflake-användare med lösenord
+worksheets_snowflake/setup_user.sql

@@ -10,14 +10,14 @@ import requests
 AIRLINES_URL = "https://en.wikipedia.org/wiki/List_of_airline_codes"
 AIRPORTS_URL = "https://en.wikipedia.org/wiki/List_of_international_airports_by_country"
 
-# Wikipedia kräver en tydlig User-Agent-header för att inte blockera script-anrop
+# Wikipedia blockerar anrop utan User-Agent
 HEADERS = {
     "User-Agent": "FlightPunctualityAnalytics/1.0 (student data engineering project)"
 }
 
 
 def _clean_col_name(col: Any) -> str:
-    # Gör kolumnnamn enklare att arbeta med i Snowflake och dbt
+    # Gör om kolumnnamn till snake_case
     name = str(col).strip().lower()
     for ch in (" ", "/", "-", "(", ")"):
         name = name.replace(ch, "_")
@@ -34,7 +34,6 @@ def _fetch_html(url: str) -> str:
 
 @dlt.resource(name="wikipedia_airlines", write_disposition="replace")
 def wikipedia_airlines_resource():
-    # Skickar HTML via StringIO så pandas läser strängen utan varning om filväg/URL
     html = _fetch_html(AIRLINES_URL)
     tables = pd.read_html(io.StringIO(html))
     print(f"Hittade {len(tables)} tabeller på List_of_airline_codes")
@@ -42,7 +41,7 @@ def wikipedia_airlines_resource():
     for table_idx, df in enumerate(tables):
         df.columns = [_clean_col_name(c) for c in df.columns]
 
-        # Hoppa över små sidtabeller som inte innehåller flygbolagskoder
+        # Hoppa över tabeller utan flygbolag
         if "airline" not in df.columns and "iata" not in df.columns:
             continue
 
@@ -75,7 +74,6 @@ def wikipedia_airports_resource():
 
 
 def run_pipeline() -> None:
-    # Laddar referensdata till samma stagingschema som Swedavia pipelinen
     pipeline = dlt.pipeline(
         pipeline_name="wikipedia_reference",
         destination="snowflake",

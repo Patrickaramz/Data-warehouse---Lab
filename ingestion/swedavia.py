@@ -4,12 +4,10 @@ import os
 from pathlib import Path
 import time
 import dlt
-from dotenv import load_dotenv
 import requests
 
 BASE_URL = "https://api.swedavia.se/flightinfo/v2"
 
-# Alla 10 flygplatser i Swedavias nätverk
 SWEDAVIA_AIRPORTS = [
     "ARN",
     "BMA",
@@ -25,7 +23,7 @@ SWEDAVIA_AIRPORTS = [
 
 
 def _get_target_dates(reference_date: date | None = None, days: int = 3) -> list[str]:
-    # Skapar datumlista (YYY_MM_DD)
+    # Returnerar de senaste dagarna inklusive idag
     end_date = reference_date or date.today()
     start_date = end_date - timedelta(days=days - 1)
     return [
@@ -49,7 +47,7 @@ def _get_flights(
     response.raise_for_status()
     payload = json.loads(response.content.decode("utf8"))
 
-    # Hanterar både om APIet svarar med en lista direkt eller ett objekt med "flights"
+    # Svaret kan vara en lista eller ett objekt
     if isinstance(payload, list):
         flights = payload
     elif isinstance(payload, dict):
@@ -57,7 +55,7 @@ def _get_flights(
     else:
         flights = []
 
-    # Lägger till metadata så vi vet vilken flygplats, riktning och dag anropet gällde
+    # Spara vilken flygplats, riktning och dag flyget hämtades för
     return [
         {
             **flight,
@@ -92,7 +90,6 @@ def swedavia_flights_resource(
                 )
                 for flight in flights:
                     yield flight
-                # Kort paus mot API:et mellan anropen
                 if pause_seconds > 0:
                     time.sleep(pause_seconds)
 
@@ -103,15 +100,9 @@ def run_pipeline(
     days: int = 3,
     reference_date: date | None = None,
 ) -> None:
-    env_path = Path(__file__).resolve().parent.parent / ".env"
-    if env_path.exists():
-        load_dotenv(dotenv_path=env_path, override=False)
+    # API-nyckeln och inloggningen till Snowflake finns i .dlt/secrets.toml
+    api_key = dlt.secrets["sources.swedavia.api_key"]
 
-    api_key = os.getenv("SWEDAVIA_API_KEY")
-    if not api_key:
-        raise ValueError("SWEDAVIA_API_KEY saknas i .env.")
-
-    # Laddar till FLIGHT_DB.STAGING med credentials från .dlt/secrets.toml
     pipeline = dlt.pipeline(
         pipeline_name="swedavia_flights",
         destination="snowflake",
