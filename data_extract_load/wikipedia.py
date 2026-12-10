@@ -1,11 +1,16 @@
 from __future__ import annotations
 
 import io
+import os
+from pathlib import Path
 from typing import Any
 
 import dlt
 import pandas as pd
 import requests
+
+# Tömmer staging_staging-schemat som dlt skapar när den körs via Dagster
+dlt.config["load.truncate_staging_dataset"] = True
 
 AIRLINES_URL = "https://en.wikipedia.org/wiki/List_of_airline_codes"
 AIRPORTS_URL = "https://en.wikipedia.org/wiki/List_of_international_airports_by_country"
@@ -73,18 +78,26 @@ def wikipedia_airports_resource():
             }
 
 
+# Dagster fungerar bara med dlt source, inte dlt resource
+@dlt.source
+def wikipedia_source():
+    return [
+        wikipedia_airlines_resource(),
+        wikipedia_airports_resource(),
+    ]
+
+
 def run_pipeline() -> None:
     pipeline = dlt.pipeline(
         pipeline_name="wikipedia_reference",
         destination="snowflake",
         dataset_name="staging",
     )
-    load_info = pipeline.run([
-        wikipedia_airlines_resource(),
-        wikipedia_airports_resource(),
-    ])
+    load_info = pipeline.run(wikipedia_source())
     print(load_info)
 
 
 if __name__ == "__main__":
+    # dlt letar efter .dlt/secrets.toml i mappen som skriptet körs från
+    os.chdir(Path(__file__).parent)
     run_pipeline()

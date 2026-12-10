@@ -1,4 +1,4 @@
-﻿# Python & miljöer
+# Python & miljöer
 __pycache__/
 *.py[cod]
 *$py.class
@@ -8,7 +8,8 @@ ENV/
 .env
 
 # dlt, dbt & Dagster
-.dlt/
+# dlt-secrets (secrets.toml.example ska däremot committas)
+secrets.toml
 target/
 dbt_packages/
 logs/
@@ -20,3 +21,7 @@ Thumbs.db
 
 # Snowflake-användare med lösenord
 worksheets_snowflake/setup_user.sql
+
+# RSA-nycklar för Snowflake-servicekonton
+*.p8
+rsa_key*

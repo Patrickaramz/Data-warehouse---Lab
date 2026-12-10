@@ -6,6 +6,9 @@ import time
 import dlt
 import requests
 
+# Tömmer staging_staging-schemat som dlt skapar när den körs via Dagster
+dlt.config["load.truncate_staging_dataset"] = True
+
 BASE_URL = "https://api.swedavia.se/flightinfo/v2"
 
 SWEDAVIA_AIRPORTS = [
@@ -68,7 +71,7 @@ def _get_flights(
     ]
 
 
-@dlt.resource(write_disposition="replace")
+@dlt.resource(table_name="swedavia_flights", write_disposition="replace")
 def swedavia_flights_resource(
     api_key: str,
     airports: list[str] | None = None,
@@ -94,35 +97,27 @@ def swedavia_flights_resource(
                     time.sleep(pause_seconds)
 
 
-def run_pipeline(
-    table_name: str = "swedavia_flights",
-    airports: list[str] | None = None,
+# Dagster fungerar bara med dlt source, inte dlt resource
+# api_key hämtas automatiskt från [sources.swedavia] i .dlt/secrets.toml
+@dlt.source
+def swedavia_source(
+    api_key: str = dlt.secrets.value,
     days: int = 3,
-    reference_date: date | None = None,
-) -> None:
-    # API-nyckeln och inloggningen till Snowflake finns i .dlt/secrets.toml
-    api_key = dlt.secrets["sources.swedavia.api_key"]
+):
+    return swedavia_flights_resource(api_key=api_key, days=days)
 
+
+def run_pipeline() -> None:
     pipeline = dlt.pipeline(
         pipeline_name="swedavia_flights",
         destination="snowflake",
         dataset_name="staging",
     )
-
-    load_info = pipeline.run(
-        swedavia_flights_resource(
-            api_key=api_key,
-            airports=airports,
-            days=days,
-            reference_date=reference_date,
-        ),
-        table_name=table_name,
-    )
+    load_info = pipeline.run(swedavia_source())
     print(load_info)
 
 
 if __name__ == "__main__":
-    working_directory = Path(__file__).parent
-    os.chdir(working_directory)
-
-    run_pipeline(table_name="swedavia_flights")
+    # dlt letar efter .dlt/secrets.toml i mappen som skriptet körs från
+    os.chdir(Path(__file__).parent)
+    run_pipeline()

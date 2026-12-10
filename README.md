@@ -8,3 +8,5 @@ Proof of concept (PoC) för analys av punktlighet och förseningar vid ankomster
 - **Transformation:** dbt core
 - **Orchestration:** Dagster
 - **Visualization:** Streamlit
+
+![Flight punctuality star schema](docs/flight_punctuality_model.png)
