@@ -1,0 +1,88 @@
+models:
+
+  - name: dim_airport
+    columns:
+      - name: airport_id
+        data_tests:
+          - unique
+          - not_null
+      - name: airport_iata
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_airline
+    columns:
+      - name: airline_id
+        data_tests:
+          - unique
+          - not_null
+      - name: airline_iata
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_date
+    columns:
+      - name: date_id
+        data_tests:
+          - unique
+          - not_null
+      - name: flight_date
+        data_tests:
+          - unique
+          - not_null
+
+  - name: fct_flights
+    columns:
+      - name: flight_id
+        data_tests:
+          - unique
+          - not_null
+      - name: airport_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_airport')
+                field: airport_id
+      - name: other_airport_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_airport')
+                field: airport_id
+      - name: airline_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_airline')
+                field: airline_id
+      - name: date_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_id
+      - name: flight_number
+        data_tests:
+          - not_null
+      - name: direction
+        data_tests:
+          - not_null
+      - name: status
+        data_tests:
+          - not_null
+      - name: scheduled_time
+        data_tests:
+          - not_null
+
+  - name: mart_flight_punctuality
+    columns:
+      - name: flight_id
+        data_tests:
+          - unique
+          - not_null
