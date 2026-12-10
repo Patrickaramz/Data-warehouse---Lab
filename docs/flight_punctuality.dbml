@@ -1,0 +1,36 @@
+Table fct_flights {
+  flight_id VARCHAR [primary key]
+  airport_id VARCHAR [ref: > dim_airport.airport_id]
+  other_airport_id VARCHAR [ref: > dim_airport.airport_id, note: 'from/to airport']
+  airline_id VARCHAR [ref: > dim_airline.airline_id]
+  date_id VARCHAR [ref: > dim_date.date_id]
+  flight_number VARCHAR [not null]
+  direction VARCHAR [not null, note: 'arrival / departure']
+  status VARCHAR [not null]
+  scheduled_time TIMESTAMP [not null]
+  actual_time TIMESTAMP
+  delay_minutes INTEGER
+  is_delayed BOOLEAN [note: 'delay > 15 min']
+}
+
+Table dim_airport {
+  airport_id VARCHAR [primary key]
+  airport_iata VARCHAR(3) [not null]
+  airport_name VARCHAR
+  city VARCHAR
+}
+
+Table dim_airline {
+  airline_id VARCHAR [primary key]
+  airline_iata VARCHAR [not null]
+  airline_name VARCHAR [not null]
+  country VARCHAR
+}
+
+Table dim_date {
+  date_id VARCHAR [primary key]
+  flight_date DATE [not null]
+  year INTEGER [not null]
+  month INTEGER [not null]
+  day INTEGER [not null]
+}
