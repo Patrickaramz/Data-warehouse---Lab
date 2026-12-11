@@ -5,7 +5,16 @@ sources:
     tables:
       - name: stg_swedavia_flights
         identifier: swedavia_flights
+        meta:
+          dagster:
+            asset_key: ['dlt_swedavia_source_swedavia_flights_resource']
       - name: stg_wikipedia_airlines
         identifier: wikipedia_airlines
+        meta:
+          dagster:
+            asset_key: ['dlt_wikipedia_source_wikipedia_airlines']
       - name: stg_wikipedia_airports
         identifier: wikipedia_airports
+        meta:
+          dagster:
+            asset_key: ['dlt_wikipedia_source_wikipedia_airports']
