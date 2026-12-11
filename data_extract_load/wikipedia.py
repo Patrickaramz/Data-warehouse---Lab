@@ -9,8 +9,8 @@ import dlt
 import pandas as pd
 import requests
 
-# Tömmer staging_staging-schemat som dlt skapar när den körs via Dagster
-dlt.config["load.truncate_staging_dataset"] = True
+# Gå till skriptets mapp så dlt hittar .dlt/secrets.toml
+os.chdir(Path(__file__).parent)
 
 AIRLINES_URL = "https://en.wikipedia.org/wiki/List_of_airline_codes"
 AIRPORTS_URL = "https://en.wikipedia.org/wiki/List_of_international_airports_by_country"
@@ -98,6 +98,4 @@ def run_pipeline() -> None:
 
 
 if __name__ == "__main__":
-    # dlt letar efter .dlt/secrets.toml i mappen som skriptet körs från
-    os.chdir(Path(__file__).parent)
     run_pipeline()

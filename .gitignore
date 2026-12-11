@@ -19,9 +19,6 @@ storage/
 .DS_Store
 Thumbs.db
 
-# Snowflake-användare med lösenord
-worksheets_snowflake/setup_user.sql
-
 # RSA-nycklar för Snowflake-servicekonton
 *.p8
 rsa_key*

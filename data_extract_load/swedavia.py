@@ -6,8 +6,8 @@ import time
 import dlt
 import requests
 
-# Tömmer staging_staging-schemat som dlt skapar när den körs via Dagster
-dlt.config["load.truncate_staging_dataset"] = True
+# Gå till skriptets mapp så dlt hittar .dlt/secrets.toml
+os.chdir(Path(__file__).parent)
 
 BASE_URL = "https://api.swedavia.se/flightinfo/v2"
 
@@ -97,8 +97,7 @@ def swedavia_flights_resource(
                     time.sleep(pause_seconds)
 
 
-# Dagster fungerar bara med dlt source, inte dlt resource
-# api_key hämtas automatiskt från [sources.swedavia] i .dlt/secrets.toml
+# dlt.source krävs för Dagster; api_key hämtas från .dlt/secrets.toml
 @dlt.source
 def swedavia_source(
     api_key: str = dlt.secrets.value,
@@ -118,6 +117,4 @@ def run_pipeline() -> None:
 
 
 if __name__ == "__main__":
-    # dlt letar efter .dlt/secrets.toml i mappen som skriptet körs från
-    os.chdir(Path(__file__).parent)
     run_pipeline()
