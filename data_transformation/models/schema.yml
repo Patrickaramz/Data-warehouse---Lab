@@ -1,45 +1,57 @@
 models:
 
   - name: dim_airport
+    description: "Alla flygplatser som förekommer i datan, både Swedavias flygplatser och flygplatser som flygen går till eller från. Namn och stad kommer från Wikipedia, med Swedavias namn som reserv när Wikipedia saknar flygplatsen."
     columns:
       - name: airport_id
+        description: "Surrogatnyckel, hash av airport_iata."
         data_tests:
           - unique
           - not_null
       - name: airport_iata
+        description: "Flygplatsens IATA kod, exempelvis ARN."
         data_tests:
           - unique
           - not_null
 
   - name: dim_airline
+    description: "Flygbolag. Namnet kommer från Swedavia och landet från Wikipedia, matchat på ICAO-kod."
     columns:
       - name: airline_id
+        description: "Surrogatnyckel, hash av airline_iata."
         data_tests:
           - unique
           - not_null
       - name: airline_iata
+        description: "Flygbolagets IATA kod, exempelvis SK."
         data_tests:
           - unique
           - not_null
 
   - name: dim_date
+    description: "En rad per datum som förekommer i datan, med år, månad och dag."
     columns:
       - name: date_id
+        description: "Surrogatnyckel, hash av flight_date."
         data_tests:
           - unique
           - not_null
       - name: flight_date
+        description: "Datumet som flyget hämtades för från Swedavias API."
         data_tests:
           - unique
           - not_null
 
   - name: fct_flights
+    description: "En rad per ankomst eller avgång på en Swedavia flygplats. Borttagna flyg (DEL) och Swedavias testbolag (SWD) är bortfiltrerade."
     columns:
       - name: flight_id
+        description: "Surrogatnyckel av flygnummer, avgångsdatum, flygplats och riktning."
         data_tests:
           - unique
           - not_null
       - name: airport_id
+        description: "Swedavia flygplatsen där ankomsten eller avgången sker."
         data_tests:
           - not_null
           - relationships:
@@ -47,6 +59,7 @@ models:
                 to: ref('dim_airport')
                 field: airport_id
       - name: other_airport_id
+        description: "Flygplatsen i andra änden, alltså varifrån flyget kommer eller vart det ska."
         data_tests:
           - not_null
           - relationships:
@@ -68,19 +81,28 @@ models:
                 to: ref('dim_date')
                 field: date_id
       - name: flight_number
+        description: "Flygnummer, exempelvis SK1415."
         data_tests:
           - not_null
       - name: direction
+        description: "arrival (ankomst) eller departure (avgång)."
         data_tests:
           - not_null
       - name: status
+        description: "SCH = planerad, ACT = avgått, LAN = landat, CAN = inställd."
         data_tests:
           - not_null
       - name: scheduled_time
+        description: "Planerad tid i UTC."
         data_tests:
           - not_null
+      - name: delay_minutes
+        description: "Faktisk tid minus planerad tid i minuter. Null för flyg som inte har gått (SCH) eller är inställda (CAN)."
+      - name: is_delayed
+        description: "True om flyget var mer än 15 minuter sent. Null på samma sätt som delay_minutes."
 
   - name: mart_flight_punctuality
+    description: "Slutgiltig tabell för dashboarden där flygdata kopplats ihop med flygplats, flygbolag och datum. Räkna med COUNT(is_delayed) och AVG() för att ignorera flyg som inte avgått ännu."
     columns:
       - name: flight_id
         data_tests:
