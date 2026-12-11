@@ -10,7 +10,7 @@ CREATE USER IF NOT EXISTS extract_loader
 
 DESC USER extract_loader;
 
--- Ge servicekontot dlt-rollen
+-- Ge servicekontot dlt rollen
 GRANT ROLE flight_dlt_writer TO USER extract_loader;
 
 -- Kolla att allt blev rätt

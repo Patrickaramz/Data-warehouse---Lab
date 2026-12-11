@@ -1,6 +1,5 @@
 -- för streamlit
--- null i is_delayed/delay_minutes = SCH/SEQ/CAN, använd count(is_delayed) och avg() så de inte räknas
-
+-- is_delayed är null för flyg som inte gått (SCH/SEQ/CAN)
 with
     fct_flights as (select * from {{ ref('fct_flights') }}),
     dim_airport as (select * from {{ ref('dim_airport') }}),
